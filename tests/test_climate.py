@@ -126,3 +126,24 @@ async def test_climate_optimistic_operations(hass, mock_controller):
     await entity.async_set_swing_horizontal_mode(SWING_HORIZONTAL)
     assert entity.swing_horizontal_mode == SWING_HORIZONTAL
     mock_controller.set_horizontal_vane.assert_called_with(device_id, "swing")
+
+
+async def test_climate_device_info_coerces_model_to_str(mock_controller):
+    """Test device_info coerces integer model to string and preserves None."""
+    device_id = "12345"
+    mock_controller.device_type = "IntesisHome"
+    mock_controller.has_setpoint_control.return_value = True
+    mock_controller.has_vertical_swing.return_value = False
+    mock_controller.has_horizontal_swing.return_value = False
+    mock_controller.get_fan_speed_list.return_value = []
+    mock_controller.get_mode_list.return_value = ["cool"]
+
+    entity_int = IntesisAC(device_id, {"name": "Test AC", "model": 137}, mock_controller)
+    assert isinstance(entity_int.device_info["model"], str)
+    assert entity_int.device_info["model"] == "137"
+
+    entity_none = IntesisAC(device_id, {"name": "Test AC", "model": None}, mock_controller)
+    assert entity_none.device_info["model"] is None
+
+    entity_missing = IntesisAC(device_id, {"name": "Test AC"}, mock_controller)
+    assert entity_missing.device_info["model"] is None

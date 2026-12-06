@@ -82,11 +82,13 @@ class IntesisZoneFan(FanEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return device registry information for this entity."""
+        device = self._controller.get_devices().get(self._device_id, {})
+        model = device.get("model")
         return DeviceInfo(
             identifiers={(DOMAIN, self._device_id)},
             name=self._device_name,
             manufacturer="Intesis",
-            model=self._controller.get_devices()[self._device_id].get("model"),
+            model=str(model) if model is not None else None,
         )
 
     @property

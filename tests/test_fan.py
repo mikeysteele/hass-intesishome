@@ -135,3 +135,28 @@ async def test_fan_availability_follows_controller(hass, mock_controller):
     assert fan.available
     mock_controller.is_available = False
     assert not fan.available
+
+
+async def test_fan_device_info_coerces_model_to_str(mock_controller):
+    """Test device_info coerces integer model to string and handles missing/None."""
+    device_id = "12345"
+    manager = MagicMock()
+    manager.controller = mock_controller
+
+    mock_controller.get_devices.return_value = {
+        device_id: {"name": "Test AC", "model": 137}
+    }
+    fan = IntesisZoneFan(manager, device_id, 1, 1)
+    assert isinstance(fan.device_info["model"], str)
+    assert fan.device_info["model"] == "137"
+
+    mock_controller.get_devices.return_value = {
+        device_id: {"name": "Test AC", "model": None}
+    }
+    assert fan.device_info["model"] is None
+
+    mock_controller.get_devices.return_value = {device_id: {"name": "Test AC"}}
+    assert fan.device_info["model"] is None
+
+    mock_controller.get_devices.return_value = {}
+    assert fan.device_info["model"] is None

@@ -205,11 +205,12 @@ class IntesisAC(ClimateEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Return device registry information for this entity."""
+        model = self._ih_device.get("model")
         return DeviceInfo(
             identifiers={(DOMAIN, self._device_id)},
             name=self._device_name,
             manufacturer="Intesis",
-            model=self._ih_device.get("model"),
+            model=str(model) if model is not None else None,
         )
 
     @property
